@@ -272,9 +272,9 @@ if(tab==='Продлёнка'){
     const a = CONFIG.afterschool;
     const d = state.after.days;
     html += `<div class="section-title">Продлёнка 👍</div>
-             <div class="hint">Сколько дней в неделю ребёнок будет ходить — впишите, и всё посчитается само.</div>
-             <div class="card"><div class="row"><label>Количество дней в неделю</label>
-      <input type="number" min="1" max="6" value="${d||''}" placeholder="1–6" onchange="state.after.days=+this.value?Math.max(1,Math.min(6,+this.value)):null;render()"></div></div>`;
+             <div class="hint">Сколько дней в неделю ребёнок будет ходить — выберите, и всё посчитается само.</div>
+             <div class="card"><div class="row"><label>Количество дней в неделю</label></div>
+      <div style="display:flex;gap:8px;margin-top:10px">`+[1,2,3,4,5].map(n=>`<button onclick="state.after.days=${n};render()" style="flex:1;padding:12px 0;border-radius:10px;border:2px solid ${state.after.days===n?'#7C3AED':'#ddd'};background:${state.after.days===n?'#EDE9FE':'#fff'};font-size:16px;font-weight:600">${n}</button>`).join('')+`</div></div>`;
     html += `<div class="opt" style="opacity:.75"><span class="name">Пребывание</span><span class="price">${fmt(a.stay)} / день</span></div>`;
     html += `<div class="chk ${state.after.lunch?'selected':''}" onclick="state.after.lunch=!state.after.lunch;render()">
       <input type="checkbox" ${state.after.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(a.lunch)} / день</span></div>
@@ -287,8 +287,6 @@ if(tab==='Продлёнка'){
     total = d ? d*(a.stay + (state.after.lunch?a.lunch:0) + (state.after.escort!==null?a.escort[state.after.escort].price:0)) : 0;
 }
   
-
-
   if(tab==='Мини-садик'){
     const k = CONFIG.kindergarten;
     html += `<div class="section-title">Мини-садик 🏠</div>
@@ -536,6 +534,9 @@ function submit(){
       <button class="bigbtn" style="margin-bottom:10px;background:#25D366" onclick="sendTo('wa')">Отправить в WhatsApp</button>
       <div style="font-size:12px;color:#888;margin:-6px 0 10px">Чат откроется сразу с готовым текстом</div>
       <button class="bigbtn" style="background:#0077FF" onclick="copyAndOpen('vk')">Отправить во ВКонтакте</button>
+      <button class="bigbtn" style="margin-top:12px;background:#F59E0B" onclick="window.location.href='tel:+79198175202'">Позвонить нам</button>
+      <div style="font-size:12px;color:#888;margin-top:6px">+7 919 817-52-02 · принимаем звонки с 10:00 до 22:00</div>
+      
       <div style="font-size:12px;color:#888;margin-top:6px">Текст скопируется — вставьте его в чат и отправьте</div>
     </div>`;
   document.getElementById('totalBar').style.display='none';
