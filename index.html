@@ -477,7 +477,7 @@ function submit(){
       <div style="font-size:13px;color:#555;margin-bottom:12px">Выберите, где вам удобнее общаться. Текст заявки уже готов — останется нажать «отправить».</div>
       <button class="bigbtn" style="margin-bottom:10px" onclick="sendTo('max')">Отправить в MAX</button>
       <button class="bigbtn" style="margin-bottom:10px;background:#25D366" onclick="sendTo('wa')">Отправить в WhatsApp</button>
-      <button class="bigbtn" style="background:#0077FF;margin-bottom:10px" onclick="sendTo('vk')">Через ВКонтакте</button>
+      <button class="bigbtn" style="background:#0077FF;margin-bottom:10px" onclick="sendTo('vk')">Отправить во ВКонтакте</button>
     </div>`;
   document.getElementById('totalBar').style.display='none';
 }
@@ -520,11 +520,11 @@ function submit(){
   document.getElementById('content').innerHTML = `<div class="section-title">Заявка собрана!</div>
     <div class="card">
       <div style="font-size:13px;color:#555;margin-bottom:12px">Куда отправить заявку? Текст уже готов.</div>
-      <button class="bigbtn" style="margin-bottom:10px" onclick="copyAndOpen('max')">Отправить мне в MAX</button>
+      <button class="bigbtn" style="margin-bottom:10px" onclick="copyAndOpen('max')">Отправить в MAX</button>
       <div style="font-size:12px;color:#888;margin:-6px 0 10px">Текст скопируется — вставьте его в чат и отправьте</div>
       <button class="bigbtn" style="margin-bottom:10px;background:#25D366" onclick="sendTo('wa')">Отправить в WhatsApp</button>
       <div style="font-size:12px;color:#888;margin:-6px 0 10px">Чат откроется сразу с готовым текстом</div>
-      <button class="bigbtn" style="background:#0077FF" onclick="copyAndOpen('vk')">Через ВКонтакте</button>
+      <button class="bigbtn" style="background:#0077FF" onclick="copyAndOpen('vk')">Отправить во ВКонтакте</button>
       <div style="font-size:12px;color:#888;margin-top:6px">Текст скопируется — вставьте его в чат и отправьте</div>
     </div>`;
   document.getElementById('totalBar').style.display='none';
