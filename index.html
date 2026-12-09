@@ -268,14 +268,13 @@ function render(){
             + s.extras.filter(e=>state.sit.extras.includes(e.id)).reduce((a,e)=>a+e.price,0);
     }
   }
-
-  if(tab==='Продлёнка'){
+if(tab==='Продлёнка'){
     const a = CONFIG.afterschool;
-    const d = state.after.days || 1;
+    const d = state.after.days;
     html += `<div class="section-title">Продлёнка 👍</div>
-             <div class="hint">Стоимость считается по дням — как в каникулах.</div>
+             <div class="hint">Сколько дней в неделю ребёнок будет ходить — впишите, и всё посчитается само.</div>
              <div class="card"><div class="row"><label>Количество дней в неделю</label>
-      <input type="number" min="1" max="6" value="${d}" onchange="state.after.days=Math.max(1,Math.min(6,+this.value||1));render()"></div></div>`;
+      <input type="number" min="1" max="6" value="${d||''}" placeholder="1–6" onchange="state.after.days=+this.value?Math.max(1,Math.min(6,+this.value)):null;render()"></div></div>`;
     html += `<div class="opt" style="opacity:.75"><span class="name">Пребывание</span><span class="price">${fmt(a.stay)} / день</span></div>`;
     html += `<div class="chk ${state.after.lunch?'selected':''}" onclick="state.after.lunch=!state.after.lunch;render()">
       <input type="checkbox" ${state.after.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(a.lunch)} / день</span></div>
@@ -285,8 +284,9 @@ function render(){
       html += `<div class="opt ${sel?'selected':''}" onclick="state.after.escort=${i};render()">
         <span class="name">${e.name}</span><span class="price">+${fmt(e.price)} / день</span></div>`;
     });
-    total = d*(a.stay + (state.after.lunch?a.lunch:0) + (state.after.escort!==null?a.escort[state.after.escort].price:0));
-  }
+    total = d ? d*(a.stay + (state.after.lunch?a.lunch:0) + (state.after.escort!==null?a.escort[state.after.escort].price:0)) : 0;
+}
+  
 
 
   if(tab==='Мини-садик'){
@@ -404,11 +404,17 @@ function cartSummary(){
     s.extras.filter(e=>state.sit.extras.includes(e.id)).forEach(e=>{parts.push(e.name.toLowerCase());t+=e.price;});
     lines.push(`Присмотр: ${parts.join(', ')} — ${fmt(t)}`); total+=t;
   }
-  if(state.after.escort!==null){
+    if(state.after.days){
     const a=CONFIG.afterschool;
-    let t=a.stay+(state.after.lunch?a.lunch:0)+a.escort[state.after.escort].price;
-    lines.push(`Продлёнка (${a.escort[state.after.escort].name.toLowerCase()}${state.after.lunch?', обед':''}) — ${fmt(t)}`); total+=t;
-  }
+    const d=state.after.days;
+    let t=a.stay+(state.after.lunch?a.lunch:0)+(state.after.escort!==null?a.escort[state.after.escort].price:0);
+    const parts=['пребывание'];
+    if(state.after.lunch)parts.push('обед');
+    if(state.after.escort!==null)parts.push(a.escort[state.after.escort].name.toLowerCase());
+    lines.push(`Продлёнка (${parts.join(', ')}) — ${d} дн. × ${fmt(t)} = ${fmt(t*d)}`);
+    total+=t*d;
+    }
+  
   if(state.kg.time&&state.kg.hours&&state.kg.freq){
     const k=CONFIG.kindergarten;
     const p=(state.kg.freq==='more'?k.from4:k.lessThan4)[state.kg.hours-1];
