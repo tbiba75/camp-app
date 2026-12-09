@@ -133,7 +133,7 @@ const CONFIG = {
     stay:900,
     lunch:300,
     escort:[
-      {name:'Без сопровождения', price:0},
+      
       {name:'Сопровождение в одну сторону (близко)', price:100},
       {name:'Сопровождение в одну сторону (далеко)', price:200},
     ],
@@ -272,7 +272,7 @@ function render(){
   if(tab==='Продлёнка'){
     const a = CONFIG.afterschool;
     html += `<div class="section-title">Продлёнка 👍</div>`;
-    html += `<div class="opt"><span class="name">Пребывание</span><span class="price">${fmt(a.stay)}</span></div>`;
+    html += `<div class="opt" style="opacity:.75"><span class="name">Пребывание — входит всегда</span><span class="price">${fmt(a.stay)}</span></div>`;
     html += `<div class="chk ${state.after.lunch?'selected':''}" onclick="state.after.lunch=!state.after.lunch;render()">
       <input type="checkbox" ${state.after.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(a.lunch)}</span></div>
       <div class="section-title">Сопровождение</div>`;
