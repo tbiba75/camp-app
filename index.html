@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Гармония — запись на занятия</title>
+<script src="https://st.max.ru/js/max-web-app.js"></script>
+<style>
+  :root{--main:#7c4dff;--main-dark:#5e35b1;--bg:#f5f2fb;--card:#ffffff;--ok:#2e7d32}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:var(--bg);color:#222;padding-bottom:120px}
+  header{background:linear-gradient(135deg,var(--main),var(--main-dark));color:#fff;padding:20px 16px 14px;border-radius:0 0 20px 20px}
+  header h1{font-size:22px;margin-bottom:4px}
+  header p{font-size:13px;opacity:.9}
+  nav{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 4px;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex-shrink:0;border:none;background:#e8e2f7;color:#4a3a7a;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600}
+  nav button.active{background:var(--main);color:#fff}
+  main{padding:12px}
+  .section-title{font-size:16px;font-weight:700;margin:10px 0 4px}
+  .hint{font-size:12px;color:#777;margin-bottom:10px}
+  .card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(60,40,120,.08)}
+  .opt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:2px solid #eee;border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer}
+  .opt.selected{border-color:var(--main);background:#f3edff}
+  .opt .name{font-size:14px;font-weight:600}
+  .opt .price{font-size:13px;color:#555;white-space:nowrap}
+  .paybtns{display:flex;gap:6px;margin-top:8px}
+  .paybtns button{flex:1;border:2px solid #ddd;background:#fff;border-radius:10px;padding:7px 4px;font-size:12px;font-weight:600;color:#666}
+  .paybtns button.sel{border-color:var(--main);background:var(--main);color:#fff}
+  .row{display:flex;align-items:center;gap:8px;margin:8px 0}
+  .row label{flex:1;font-size:14px}
+  .row input[type=number]{width:70px;padding:8px;border:2px solid #ddd;border-radius:10px;font-size:15px;text-align:center}
+  .chk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid #eee;border-radius:12px;margin-bottom:8px;background:#fff;cursor:pointer}
+  .chk.selected{border-color:var(--main);background:#f3edff}
+  .chk input{width:20px;height:20px;accent-color:var(--main)}
+  .chk .lbl{flex:1;font-size:14px}
+  .chk .pr{font-size:13px;color:#555;white-space:nowrap}
+  .total{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 16px 20px;box-shadow:0 -2px 12px rgba(0,0,0,.12)}
+  .total-line{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-bottom:8px}
+  .total-note{font-size:11px;color:#888;margin-bottom:8px}
+  .bigbtn{width:100%;padding:14px;border:none;border-radius:14px;background:var(--main);color:#fff;font-size:16px;font-weight:700}
+  .bigbtn:active{background:var(--main-dark)}
+  .form input,.form select{width:100%;padding:12px;border:2px solid #ddd;border-radius:12px;font-size:15px;margin-bottom:10px;background:#fff}
+  .success{text-align:center;padding:40px 16px}
+  .success .emoji{font-size:56px}
+  .success h2{margin:12px 0 8px}
+  .success p{color:#555;font-size:14px}
+  .clarify{font-size:12px;color:#b26a00;background:#fff7e0;padding:4px 8px;border-radius:8px;display:inline-block;margin-top:4px}
+  .empty{font-size:13px;color:#888;text-align:center;padding:20px 8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Гармония</h1>
+  <p>Развивающие занятия, каникулы, присмотр</p>
+</header>
+<nav id="tabs"></nav>
+<main id="content"></main>
+<div class="total" id="totalBar" style="display:none">
+  <div class="total-line"><span id="totalLabel">Итого</span><span id="totalValue">0 ₽</span></div>
+  <div class="total-note" id="totalNote"></div>
+  <button class="bigbtn" onclick="openForm()">Оставить заявку</button>
+</div>
+<script>
+/* ============================================================
+   НАСТРОЙКИ — ЗДЕСЬ МЕНЯЙТЕ ЦЕНЫ И НАЗВАНИЯ.
+   Меняйте только числа и текст в кавычках.
+   ============================================================ */
+const CONFIG = {
+
+  // --- РАЗВИВАЮЩИЕ ЗАНЯТИЯ (круглый год) ---
+  // cat: 'intellect' — цены 6000/750, 'creative' — 4800/650.
+  // Можно задать свою цену: добавьте abon:XXXX, single:YYY
+  lessons: [
+    {name:'Скорочтение 📚', cat:'intellect'},
+    {name:'Ментальная арифметика 🧮', cat:'intellect'},
+    {name:'ТРИЗ (логика) 👨‍🎓', cat:'intellect'},
+    {name:'Мнемотехника (память) 🧑‍🎓', cat:'intellect'},
+    {name:'Каллиграфия 🖋️', cat:'intellect'},
+    {name:'Английский язык 🇬🇧', cat:'intellect'},
+    {name:'Французский язык 🇫🇷', cat:'intellect'},
+    {name:'Робототехника 🤖', cat:'intellect'},
+    {name:'Шахматы ♟️', cat:'intellect'},
+    {name:'Финансовая грамотность 💰', cat:'intellect'},
+    {name:'Ораторское искусство 🎤', cat:'intellect'},
+    {name:'Подготовка к школе 🎒', cat:'intellect'},
+    {name:'Раннее развитие (3–5 лет) 🐥', cat:'intellect'},
+    {name:'Логопед, логоритмика 👶', cat:'intellect'},
+    {name:'Нейрогимнастика 🧠', cat:'intellect'},
+    {name:'Семейные классы 👩‍🎓', cat:'intellect'},
+    {name:'Репетиторство, домашние задания 👏', cat:'intellect'},
+    {name:'Актёрское мастерство 🎭', cat:'creative'},
+    {name:'Вокал (соло, ансамбль) 🎤', cat:'creative'},
+    {name:'Танцы (5 направлений) 💃', cat:'creative'},
+    {name:'Йога, растяжка 🧘‍♂️', cat:'creative'},
+    {name:'Рисование, лепка 👩‍🎨', cat:'creative'},
+  ],
+  lessonPrices: {
+    intellect: {abon:6000, single:750, abonName:'Абонемент 8 занятий'},
+    creative:  {abon:4800, single:650, abonName:'Абонемент 8 занятий'},
+  },
+
+  // --- КАНИКУЛЫ НА ПЛОЩАДКЕ ГАРМОНИИ ---
+  vacation: {
+    daysLabel:'Количество дней',
+    stay:[
+      {id:'full', name:'Пребывание: полный день', price:900},
+      {id:'half', name:'Пребывание: полдня', price:700},   // ← ЗАМЕНИТЕ на реальную цену полдня
+    ],
+    lunch:{name:'Обед', price:300},
+    extras:[
+      {id:'morning', name:'Утренние часы (7:00–10:00)', price:100},
+      {id:'evening', name:'Вечерние часы (18:00–20:00)', price:100},
+    ],
+    events:[ // цену вписывайте перед каждой сменой
+      {name:'Экскурсия', price:null},
+      {name:'Мастер-класс', price:null},
+    ],
+  },
+
+  // --- ПРИСМОТР (игровая) ---
+  sitter: {
+    hours:[200,400,600,800,900,1000,1100,1200], // 1..8 часов
+    lunch:300,
+    extras:[
+      {id:'morning', name:'Утренние часы (7:00–10:00)', price:100},
+      {id:'evening', name:'Вечерние часы (18:00–20:00)', price:100},
+    ],
+  },
+
+  // --- ПРОДЛЁНКА ---
+  afterschool: {
+    stay:900,
+    lunch:300,
+    escort:[
+      {name:'Без сопровождения', price:0},
+      {name:'Сопровождение в одну сторону (близко)', price:100},
+      {name:'Сопровождение в одну сторону (далеко)', price:200},
+    ],
+  },
+
+  // --- МИНИ-САДИК ---
+  kindergarten: {
+    times:[
+      {id:'am', name:'Утро (10:00–12:00)'},
+      {id:'pm', name:'Вечер (16:00–18:00)'},
+    ],
+    // цены по числу часов: 1ч / 2ч / 3ч
+    lessThan4:[800,900,1000],  // посещение менее 4 раз в неделю
+    from4:[750,800,850],       // посещение 4 и более раз в неделю
+  },
+
+  // --- ПРАЗДНИЧНЫЕ ПРОГРАММЫ ---
+  holidays: [
+    {name:'Ёлка 🎄', price:500},
+    {name:'Новый год 🎅', price:null},
+    {name:'Масленица 🥞', price:null},
+    {name:'Пасха 🐣', price:null},
+    {name:'8 марта 🌷', price:null},
+  ],
+  holidayAges:[
+    {id:'a1', name:'3–6 лет'},
+    {id:'a2', name:'7–9 лет'},
+    {id:'a3', name:'10–12 лет'},
+  ],
+};
+/* ============ КОНЕЦ НАСТРОЕК ============ */
+
+const TABS = ['Занятия','Каникулы','Присмотр','Продлёнка','Мини-садик','Праздники'];
+let tab = 'Занятия';
+const state = {
+  lessons:{},          // name -> 'abon'|'single'
+  vac:{days:1, stay:null, lunch:false, extras:[], events:[]},
+  sit:{hours:null, lunch:false, extras:[]},
+  after:{lunch:false, escort:null},
+  kg:{time:null, hours:null, freq:null, visits:1},
+  hol:{holiday:null, age:null, tickets:1},
+};
+
+function fmt(n){return n.toLocaleString('ru-RU')+' ₽';}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t =>
+    `<button class="${t===tab?'active':''}" onclick="setTab('${t}')">${t}</button>`).join('');
+}
+function setTab(t){tab=t;render();}
+
+function render(){
+  renderTabs();
+  const c = document.getElementById('content');
+  const bar = document.getElementById('totalBar');
+  let html='', total=0, note='';
+
+  if(tab==='Занятия'){
+    html += `<div class="section-title">Развивающие занятия</div>
+             <div class="hint">Выберите занятия — они идут круглый год. Для каждого выберите формат оплаты.</div>`;
+    if(!Object.keys(state.lessons).length) html += `<div class="empty">Ничего не выбрано — нажмите на занятие, чтобы выбрать</div>`;
+    CONFIG.lessons.forEach(l=>{
+      const p = CONFIG.lessonPrices[l.cat];
+      const sel = state.lessons[l.name];
+      html += `<div class="card">
+        <div class="opt ${sel?'selected':''}" onclick="toggleLesson('${esc(l.name)}')">
+          <span class="name">${l.name}</span>
+          <span class="price">${sel ? (sel==='abon'?fmt(p.abon)+' / 8 зан.':fmt(p.single)+' / зан.') : 'Выбрать'}</span>
+        </div>
+        ${sel?`<div class="paybtns">
+          <button class="${sel==='abon'?'sel':''}" onclick="pickLesson('${esc(l.name)}','abon')">${p.abonName} — ${fmt(p.abon)}</button>
+          <button class="${sel==='single'?'sel':''}" onclick="pickLesson('${esc(l.name)}','single')">Разово — ${fmt(p.single)}</button>
+        </div>`:''}
+      </div>`;
+      if(sel) total += (sel==='abon'?p.abon:p.single);
+    });
+  }
+
+  if(tab==='Каникулы'){
+    const v = CONFIG.vacation;
+    html += `<div class="section-title">Каникулы на площадке Гармонии</div>
+             <div class="hint">Экскурсии и мастер-классы проходят каждый день смены. Мероприятия — по желанию.</div>
+             <div class="card"><div class="row"><label>${v.daysLabel}</label>
+               <input type="number" min="1" max="31" value="${state.vac.days}" onchange="state.vac.days=Math.max(1,Math.min(31,+this.value||1));render()"></div></div>`;
+    v.stay.forEach(s=>{
+      const sel = state.vac.stay===s.id;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.vac.stay='${s.id}';render()">
+        <span class="name">${s.name}</span><span class="price">${fmt(s.price)} / день</span></div>`;
+    });
+    html += `<div class="chk ${state.vac.lunch?'selected':''}" onclick="state.vac.lunch=!state.vac.lunch;render()">
+      <input type="checkbox" ${state.vac.lunch?'checked':''}><span class="lbl">${v.lunch.name}</span><span class="pr">${fmt(v.lunch.price)} / день</span></div>`;
+    v.extras.forEach(e=>{
+      const sel = state.vac.extras.includes(e.id);
+      html += `<div class="chk ${sel?'selected':''}" onclick="toggleArr(state.vac.extras,'${e.id}');render()">
+        <input type="checkbox" ${sel?'checked':''}><span class="lbl">${e.name}</span><span class="pr">+${fmt(e.price)} / день</span></div>`;
+    });
+    html += `<div class="section-title">Мероприятия</div>`;
+    v.events.forEach(e=>{
+      const sel = state.vac.events.includes(e.name);
+      html += `<div class="chk ${sel?'selected':''}" onclick="toggleArr(state.vac.events,'${esc(e.name)}');render()">
+        <input type="checkbox" ${sel?'checked':''}><span class="lbl">${e.name}</span>
+        <span class="pr">${e.price?fmt(e.price)+' / день':''}${e.price?'':'<span class="clarify">цена уточняется</span>'}</span></div>`;
+    });
+    if(state.vac.stay){
+      const stay = v.stay.find(s=>s.id===state.vac.stay);
+      const extrasSum = v.extras.filter(e=>state.vac.extras.includes(e.id)).reduce((s,e)=>s+e.price,0);
+      const evSum = v.events.filter(e=>state.vac.events.includes(e.name)&&e.price).reduce((s,e)=>s+e.price,0);
+      const perDay = stay.price + (state.vac.lunch?v.lunch.price:0) + extrasSum + evSum;
+      total = perDay * state.vac.days;
+      note = perDay ? `По ${fmt(perDay)} за день × ${state.vac.days} дн.` : '';
+    }
+  }
+
+  if(tab==='Присмотр'){
+    const s = CONFIG.sitter;
+    html += `<div class="section-title">Присмотр, игровая 🤹</div>
+             <div class="hint">Выберите количество часов. Цена за час растёт — чем больше часов, тем выгоднее.</div>`;
+    s.hours.forEach((p,i)=>{
+      const sel = state.sit.hours===i+1;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.sit.hours=${i+1};render()">
+        <span class="name">${i+1} ${i===0?'час':(i<4?'часа':'часов')}</span><span class="price">${fmt(p)}</span></div>`;
+    });
+    html += `<div class="chk ${state.sit.lunch?'selected':''}" onclick="state.sit.lunch=!state.sit.lunch;render()">
+      <input type="checkbox" ${state.sit.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(s.lunch)}</span></div>`;
+    s.extras.forEach(e=>{
+      const sel = state.sit.extras.includes(e.id);
+      html += `<div class="chk ${sel?'selected':''}" onclick="toggleArr(state.sit.extras,'${e.id}');render()">
+        <input type="checkbox" ${sel?'checked':''}><span class="lbl">${e.name}</span><span class="pr">+${fmt(e.price)}</span></div>`;
+    });
+    if(state.sit.hours!==null){
+      total = s.hours[state.sit.hours-1] + (state.sit.lunch?s.lunch:0)
+            + s.extras.filter(e=>state.sit.extras.includes(e.id)).reduce((a,e)=>a+e.price,0);
+    }
+  }
+
+  if(tab==='Продлёнка'){
+    const a = CONFIG.afterschool;
+    html += `<div class="section-title">Продлёнка 👍</div>`;
+    html += `<div class="opt"><span class="name">Пребывание</span><span class="price">${fmt(a.stay)}</span></div>`;
+    html += `<div class="chk ${state.after.lunch?'selected':''}" onclick="state.after.lunch=!state.after.lunch;render()">
+      <input type="checkbox" ${state.after.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(a.lunch)}</span></div>
+      <div class="section-title">Сопровождение</div>`;
+    a.escort.forEach((e,i)=>{
+      const sel = state.after.escort===i;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.after.escort=${i};render()">
+        <span class="name">${e.name}</span><span class="price">${e.price?'+'+fmt(e.price):'—'}</span></div>`;
+    });
+    total = a.stay + (state.after.lunch?a.lunch:0) + (state.after.escort!==null?a.escort[state.after.escort].price:0);
+  }
+
+  if(tab==='Мини-садик'){
+    const k = CONFIG.kindergarten;
+    html += `<div class="section-title">Мини-садик 🏠</div>
+             <div class="hint">Неполный день по будням. В стоимость входит занятие.</div>
+             <div class="section-title">Время</div>`;
+    k.times.forEach(t=>{
+      const sel = state.kg.time===t.id;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.kg.time='${t.id}';render()">
+        <span class="name">${t.name}</span><span class="price"></span></div>`;
+    });
+    html += `<div class="section-title">Сколько часов</div>`;
+    [1,2,3].forEach(h=>{
+      const sel = state.kg.hours===h;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.kg.hours=${h};render()">
+        <span class="name">${h} ${h===1?'час':'часа'}</span><span class="price"></span></div>`;
+    });
+    html += `<div class="section-title">Сколько раз в неделю</div>`;
+    html += `<div class="opt ${state.kg.freq==='less'?'selected':''}" onclick="state.kg.freq='less';render()">
+      <span class="name">Менее 4 раз в неделю</span><span class="price"></span></div>`;
+    html += `<div class="opt ${state.kg.freq==='more'?'selected':''}" onclick="state.kg.freq='more';render()">
+      <span class="name">4 и более раз в неделю</span><span class="price"></span></div>`;
+    html += `<div class="card"><div class="row"><label>Посещений в неделю</label>
+      <input type="number" min="1" max="5" value="${state.kg.visits}" onchange="state.kg.visits=Math.max(1,Math.min(5,+this.value||1));render()"></div></div>`;
+    if(state.kg.hours){
+      const p = (state.kg.freq==='more'?k.from4:k.lessThan4)[state.kg.hours-1];
+      if(state.kg.freq){
+        total = p * state.kg.visits;
+        note = `${fmt(p)} за одно посещение × ${state.kg.visits} в неделю`;
+      }
+    }
+  }
+
+  if(tab==='Праздники'){
+    html += `<div class="section-title">Праздничные программы 🎉</div>`;
+    CONFIG.holidays.forEach(h=>{
+      const sel = state.hol.holiday===h.name;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.hol.holiday='${esc(h.name)}';render()">
+        <span class="name">${h.name}</span>
+        <span class="price">${h.price?fmt(h.price):'<span class="clarify">цена уточняется</span>'}</span></div>`;
+    });
+    html += `<div class="section-title">Возраст ребёнка</div>`;
+    CONFIG.holidayAges.forEach(a=>{
+      const sel = state.hol.age===a.id;
+      html += `<div class="opt ${sel?'selected':''}" onclick="state.hol.age='${a.id}';render()">
+        <span class="name">${a.name}</span><span class="price"></span></div>`;
+    });
+    html += `<div class="card"><div class="row"><label>Количество билетов</label>
+      <input type="number" min="1" max="10" value="${state.hol.tickets}" onchange="state.hol.tickets=Math.max(1,Math.min(10,+this.value||1));render()"></div></div>`;
+    const h = CONFIG.holidays.find(x=>x.name===state.hol.holiday);
+    if(h){
+      if(h.price){ total = h.price*state.hol.tickets; note = `${fmt(h.price)} × ${state.hol.tickets} бил.`; }
+      else note = 'Цену уточнит администратор';
+    }
+  }
+
+  c.innerHTML = html;
+  const hasSelection = total>0 || note;
+  bar.style.display = hasSelection?'block':'none';
+  document.getElementById('totalValue').textContent = fmt(total);
+  document.getElementById('totalNote').textContent = note;
+  document.getElementById('totalLabel').textContent = 'Итого';
+}
+
+function toggleLesson(name){ state.lessons[name] ? delete state.lessons[name] : state.lessons[name]='abon'; render(); }
+function pickLesson(name,mode){ state.lessons[name]=mode; render(); }
+function toggleArr(arr,val){ const i=arr.indexOf(val); i>=0?arr.splice(i,1):arr.push(val); }
+function esc(s){return s.replace(/'/g,"\\'");}
+
+/* ---------- Форма заявки ---------- */
+function openForm(){
+  const c = document.getElementById('content');
+  c.innerHTML = `<div class="section-title">Ваша заявка</div>
+    <div class="card form">
+      <input id="fParent" placeholder="Ваше имя (родитель)">
+      <input id="fPhone" inputmode="tel" placeholder="Телефон">
+      <input id="fChild" placeholder="Имя ребёнка">
+      <select id="fAge">
+        <option value="">Возраст ребёнка</option>
+        ${Array.from({length:15},(_,i)=>`<option value="${i+3}">${i+3} ${['лет','год','года','года','года','лет','лет','лет','лет','лет','лет','лет','лет','лет','лет'][(i+3)%10===1&&(i+3)%100!==11?0:(i+3)%10>=2&&(i+3)%10<=4&&((i+3)%100<10||(i+3)%100>=20)?1:2]}</option>`).join('')}
+      </select>
+      <div id="summary"></div>
+      <button class="bigbtn" onclick="submit()">Отправить заявку</button>
+    </div>`;
+  document.getElementById('totalBar').style.display='none';
+  renderSummary();
+  try{ if(window.WebApp && window.WebApp.BackButton) window.WebApp.BackButton.show(); }catch(e){}
+}
+function cartSummary(){
+  let lines=[], total=0;
+  for(const [name,mode] of Object.entries(state.lessons)){
+    const l = CONFIG.lessons.find(x=>x.name===name);
+    const p = CONFIG.lessonPrices[l.cat];
+    lines.push(`${name} — ${mode==='abon'?p.abonName+' '+fmt(p.abon):'разово '+fmt(p.single)}`);
+    total += mode==='abon'?p.abon:p.single;
+  }
+  const v=CONFIG.vacation;
+  if(state.vac.stay){
+    const stay=v.stay.find(s=>s.id===state.vac.stay);
+    let per=stay.price+(state.vac.lunch?v.lunch.price:0);
+    let parts=[stay.name];
+    if(state.vac.lunch)parts.push('обед');
+    v.extras.filter(e=>state.vac.extras.includes(e.id)).forEach(e=>{parts.push(e.name.toLowerCase());per+=e.price;});
+    v.events.filter(e=>state.vac.events.includes(e.name)&&e.price).forEach(e=>{parts.push(e.name.toLowerCase());per+=e.price;});
+    const evNoPrice = v.events.filter(e=>state.vac.events.includes(e.name)&&!e.price).map(e=>e.name);
+    lines.push(`Каникулы: ${parts.join(', ')} — ${state.vac.days} дн. × ${fmt(per)} = ${fmt(per*state.vac.days)}`);
+    if(evNoPrice.length) lines.push(`Мероприятия: ${evNoPrice.join(', ')} (цену уточним)`);
+    total += per*state.vac.days;
+  }
+  if(state.sit.hours!==null){
+    const s=CONFIG.sitter;
+    let t=s.hours[state.sit.hours-1], parts=[`${state.sit.hours} ч присмотра`];
+    if(state.sit.lunch){parts.push('обед');t+=s.lunch;}
+    s.extras.filter(e=>state.sit.extras.includes(e.id)).forEach(e=>{parts.push(e.name.toLowerCase());t+=e.price;});
+    lines.push(`Присмотр: ${parts.join(', ')} — ${fmt(t)}`); total+=t;
+  }
+  if(state.after.escort!==null){
+    const a=CONFIG.afterschool;
+    let t=a.stay+(state.after.lunch?a.lunch:0)+a.escort[state.after.escort].price;
+    lines.push(`Продлёнка (${a.escort[state.after.escort].name.toLowerCase()}${state.after.lunch?', обед':''}) — ${fmt(t)}`); total+=t;
+  }
+  if(state.kg.time&&state.kg.hours&&state.kg.freq){
+    const k=CONFIG.kindergarten;
+    const p=(state.kg.freq==='more'?k.from4:k.lessThan4)[state.kg.hours-1];
+    const time=k.times.find(t=>t.id===state.kg.time).name;
+    lines.push(`Мини-садик (${time}, ${state.kg.hours} ч, ${state.kg.visits} раз/нед) — ${fmt(p*state.kg.visits)}`);
+    total+=p*state.kg.visits;
+  }
+  const h=CONFIG.holidays.find(x=>x.name===state.hol.holiday);
+  if(h&&state.hol.age){
+    if(h.price){lines.push(`${h.name} (${CONFIG.holidayAges.find(a=>a.id===state.hol.age).name}) — ${fmt(h.price)} × ${state.hol.tickets}`);total+=h.price*state.hol.tickets;}
+    else lines.push(`${h.name} (${CONFIG.holidayAges.find(a=>a.id===state.hol.age).name}) — цену уточним`);
+  }
+  return {lines,total};
+}
+function renderSummary(){
+  const {lines,total}=cartSummary();
+  document.getElementById('summary').innerHTML =
+    (lines.length?`<div style="font-size:13px;color:#555;margin-bottom:10px"><b>Ваш выбор:</b><br>${lines.map(l=>'• '+l).join('<br>')}<br><b>Итого: ${fmt(total)}</b></div>`
+    :`<div class="empty">Ничего не выбрано — вы всё равно можете оставить заявку, администратор всё подскажет.</div>`);
+}
+function submit(){
+  const parent=document.getElementById('fParent').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const child=document.getElementById('fChild').value.trim();
+  const age=document.getElementById('fAge').value;
+  if(!parent||!phone){alert('Пожалуйста, укажите ваше имя и телефон');return;}
+  const {lines,total}=cartSummary();
+  const order={parent,phone,child,age,items:lines,total,source:'MAX',startParam:null,date:new Date().toISOString()};
+  try{ const u=new URL(window.location.href); order.startParam=u.searchParams.get('startapp')||null; }catch(e){}
+  /* ===== TODO: ПОДКЛЮЧЕНИЕ К BACKEND / CRM =====
+     Здесь нужно отправить order на ваш сервер, например:
+     fetch('https://ваш-сервер.ru/api/lead', {method:'POST',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify(order)});
+     Пока заявка сохраняется локально. */
+  try{ localStorage.setItem('lastOrder',JSON.stringify(order)); }catch(e){}
+  document.getElementById('content').innerHTML = `<div class="success">
+    <div class="emoji">🎉</div><h2>Заявка принята!</h2>
+    <p>Мы свяжемся с вами в ближайшее время и подтвердим запись.</p>
+    <p style="margin-top:12px"><button class="bigbtn" style="max-width:280px;margin:0 auto" onclick="render()">Выбрать ещё</button></p></div>`;
+}
+
+/* MAX Bridge: инициализация */
+try{
+  if(window.WebApp){
+    window.WebApp.ready && window.WebApp.ready();
+    window.WebApp.expand && window.WebApp.expand();
+  }
+}catch(e){}
+
+render();
+</script>
+</body>
+</html>
