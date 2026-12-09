@@ -455,6 +455,53 @@ try{
 }catch(e){}
 
 render();
+  /* ---------- Отправка заявки в мессенджеры ---------- */
+let LAST_MSG='';
+function submit(){
+  const parent=document.getElementById('fParent').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const child=document.getElementById('fChild').value.trim();
+  const age=document.getElementById('fAge').value;
+  if(!parent||!phone){alert('Пожалуйста, укажите ваше имя и телефон');return;}
+  const {lines,total}=cartSummary();
+  const order={parent,phone,child,age,items:lines,total,date:new Date().toISOString()};
+  try{ localStorage.setItem('lastOrder',JSON.stringify(order)); }catch(e){}
+  LAST_MSG='Здравствуйте! Хочу записать ребёнка в «Гармонию».\n';
+  LAST_MSG+='Родитель: '+parent+'\n';
+  LAST_MSG+='Телефон: '+phone+'\n';
+  if(child) LAST_MSG+='Ребёнок: '+child+'\n';
+  if(age)   LAST_MSG+='Возраст: '+age+' лет\n';
+  if(lines.length){ LAST_MSG+='Выбрано:\n'+lines.map(l=>'• '+l).join('\n')+'\n'; LAST_MSG+='Итого: '+fmt(total)+'\n'; }
+  document.getElementById('content').innerHTML = `<div class="section-title">Заявка собрана!</div>
+    <div class="card">
+      <div style="font-size:13px;color:#555;margin-bottom:12px">Выберите, где вам удобнее общаться. Текст заявки уже готов — останется нажать «отправить».</div>
+      <button class="bigbtn" style="margin-bottom:10px" onclick="sendTo('max')">Отправить в MAX</button>
+      <button class="bigbtn" style="margin-bottom:10px;background:#25D366" onclick="sendTo('wa')">Отправить в WhatsApp</button>
+      <button class="bigbtn" style="background:#0077FF;margin-bottom:10px" onclick="sendTo('vk')">Через ВКонтакте</button>
+    </div>`;
+  document.getElementById('totalBar').style.display='none';
+}
+function sendTo(ch){
+  if(ch==='max'){ window.location.href='https://max.ru/:share?text='+encodeURIComponent(LAST_MSG); return; }
+  if(ch==='wa'){ window.location.href='https://wa.me/79198175202?text='+encodeURIComponent(LAST_MSG); return; }
+  copyForVK();
+}
+function copyForVK(){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(LAST_MSG).then(function(){ window.location.href='https://vk.me/saratov.garmonia'; }).catch(showCopyBox);
+  } else showCopyBox();
+}
+function showCopyBox(){
+  document.getElementById('content').innerHTML=`<div class="section-title">Скопируйте заявку</div>
+    <div class="card">
+      <div style="font-size:13px;color:#555;margin-bottom:8px">Нажмите на поле ниже — текст выделится и скопируется. Затем вставьте его в сообщение сообществу «Гармония».</div>
+      <textarea id="copyBox" style="width:100%;height:150px;padding:10px;border:2px solid #ddd;border-radius:12px;font-size:13px">${LAST_MSG.replace(/</g,'&lt;')}</textarea>
+      <button class="bigbtn" style="background:#0077FF" onclick="window.location.href='https://vk.me/saratov.garmonia'">Открыть ВКонтакте</button>
+    </div>`;
+  const box=document.getElementById('copyBox');
+  if(box){ box.onclick=function(){ this.select(); try{document.execCommand('copy');}catch(e){} }; }
+}
+
 </script>
 </body>
 </html>
