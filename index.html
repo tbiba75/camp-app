@@ -102,7 +102,7 @@ const CONFIG = {
 
   // --- КАНИКУЛЫ НА ПЛОЩАДКЕ ГАРМОНИИ ---
   vacation: {
-    daysLabel:'Количество дней',
+    daysLabel:'Количество дней в неделю',
     stay:[
       {id:'full', name:'Пребывание: полный день', price:900},
       {id:'half', name:'Пребывание: полдня', price:700},   // ← ЗАМЕНИТЕ на реальную цену полдня
@@ -271,18 +271,23 @@ function render(){
 
   if(tab==='Продлёнка'){
     const a = CONFIG.afterschool;
-    html += `<div class="section-title">Продлёнка 👍</div>`;
-    html += `<div class="opt" style="opacity:.75"><span class="name">Пребывание — входит всегда</span><span class="price">${fmt(a.stay)}</span></div>`;
+    const d = state.after.days || 1;
+    html += `<div class="section-title">Продлёнка 👍</div>
+             <div class="hint">Стоимость считается по дням — как в каникулах.</div>
+             <div class="card"><div class="row"><label>Количество дней в неделю</label>
+      <input type="number" min="1" max="6" value="${d}" onchange="state.after.days=Math.max(1,Math.min(6,+this.value||1));render()"></div></div>`;
+    html += `<div class="opt" style="opacity:.75"><span class="name">Пребывание</span><span class="price">${fmt(a.stay)} / день</span></div>`;
     html += `<div class="chk ${state.after.lunch?'selected':''}" onclick="state.after.lunch=!state.after.lunch;render()">
-      <input type="checkbox" ${state.after.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(a.lunch)}</span></div>
+      <input type="checkbox" ${state.after.lunch?'checked':''}><span class="lbl">Обед</span><span class="pr">+${fmt(a.lunch)} / день</span></div>
       <div class="section-title">Сопровождение</div>`;
     a.escort.forEach((e,i)=>{
       const sel = state.after.escort===i;
       html += `<div class="opt ${sel?'selected':''}" onclick="state.after.escort=${i};render()">
-        <span class="name">${e.name}</span><span class="price">${e.price?'+'+fmt(e.price):'—'}</span></div>`;
+        <span class="name">${e.name}</span><span class="price">+${fmt(e.price)} / день</span></div>`;
     });
-    total = a.stay + (state.after.lunch?a.lunch:0) + (state.after.escort!==null?a.escort[state.after.escort].price:0);
+    total = d*(a.stay + (state.after.lunch?a.lunch:0) + (state.after.escort!==null?a.escort[state.after.escort].price:0));
   }
+
 
   if(tab==='Мини-садик'){
     const k = CONFIG.kindergarten;
