@@ -546,7 +546,7 @@ function sendTo(ch){
   copyAndOpen(ch);
 }
 function copyAndOpen(dest){
-  var url = dest==='max' ? 'https://max.ru/u/f9LHodD0cOJ6aqFEJzRYhuomLo6L7FLxs5I0-sk9zEDvqOZkJVEAuvS6_hs' : 'https://vk.me/saratov.garmonia';
+var url = dest==='max' ? 'https://max.ru/id631705890279_bot?start=344834' : 'https://vk.me/saratov.garmonia';
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(LAST_MSG).then(function(){ window.location.href=url; }).catch(function(){ showCopyBox(url); });
   } else showCopyBox(url);
